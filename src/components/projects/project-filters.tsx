@@ -7,12 +7,13 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "@/compon
 import { Input } from "@/components/ui/input";
 import {
   getAllCategoriesFromProjects,
+  getAllSourcesFromProjects,
   getAllTechnologiesFromProjects,
   getCategoryDisplayName
 } from "@/lib/utils";
 import { getTechnologyCategoryLabel } from "@/lib/technology-categories";
 import { type Project } from "@/schema";
-import { ArrowUpDown, Check, Filter, Search, X } from "lucide-react";
+import { ArrowUpDown, Building2, Check, Filter, Search, X } from "lucide-react";
 import { useState } from "react";
 
 interface ProjectFiltersProps {
@@ -22,6 +23,8 @@ interface ProjectFiltersProps {
   setSearchTerm: (term: string) => void;
   selectedTechnologies: string[];
   setSelectedTechnologies: (technologies: string[]) => void;
+  selectedSource: string | null;
+  setSelectedSource: (source: string | null) => void;
   sortBy: string;
   setSortBy: (sort: string) => void;
   allProjects: Project[];
@@ -34,11 +37,15 @@ export default function ProjectFilters({
   setSearchTerm,
   selectedTechnologies,
   setSelectedTechnologies,
+  selectedSource,
+  setSelectedSource,
   sortBy,
   setSortBy,
   allProjects
 }: ProjectFiltersProps) {
   const [techFilterOpen, setTechFilterOpen] = useState(false);
+  const [sourceFilterOpen, setSourceFilterOpen] = useState(false);
+  const sources = getAllSourcesFromProjects(allProjects);
   const [sortFilterOpen, setSortFilterOpen] = useState(false);
   const { categorizedTechnologies } = getAllTechnologiesFromProjects(allProjects);
   const projectCategories = getAllCategoriesFromProjects(allProjects);
@@ -55,8 +62,9 @@ export default function ProjectFilters({
     setSelectedTechnologies(newSelected);
   };
 
-  const clearTechnologyFilters = () => {
+  const clearAllFilters = () => {
     setSelectedTechnologies([]);
+    setSelectedSource(null);
   };
 
   return (
@@ -200,11 +208,57 @@ export default function ProjectFilters({
             </div>
           </DropdownMenuContent>
         </DropdownMenu>
+
+        {/* Source Filter Dropdown (single-select) */}
+        <DropdownMenu open={sourceFilterOpen} onOpenChange={setSourceFilterOpen}>
+          <DropdownMenuTrigger asChild>
+            <Button variant="outline" className="w-full sm:w-auto min-w-[180px] justify-between">
+              <div className="flex items-center gap-2">
+                <Building2 className="h-4 w-4" />
+                <span>{selectedSource ?? "Filter by Source"}</span>
+              </div>
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent className="w-[220px] p-2" align="start">
+            <div className="space-y-1">
+              {[
+                { value: null, label: "All Sources" },
+                ...sources.map((source) => ({ value: source, label: source }))
+              ].map((option) => (
+                <div
+                  key={option.value ?? "__all__"}
+                  className={`flex items-center gap-2 p-2 rounded cursor-pointer hover:bg-gray-50 ${
+                    selectedSource === option.value ? "bg-gray-100" : ""
+                  }`}
+                  onClick={() => {
+                    setSelectedSource(option.value);
+                    setSourceFilterOpen(false);
+                  }}>
+                  <div className="w-4 h-4 flex items-center justify-center">
+                    {selectedSource === option.value && (
+                      <Check className="h-4 w-4 text-[var(--gt-info)]" />
+                    )}
+                  </div>
+                  <span className="text-sm">{option.label}</span>
+                </div>
+              ))}
+            </div>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
 
-      {/* Selected Technology Pills */}
-      {selectedTechnologies.length > 0 && (
+      {/* Selected Filter Pills */}
+      {(selectedTechnologies.length > 0 || selectedSource) && (
         <div className="flex flex-wrap gap-2 justify-center mb-4">
+          {selectedSource && (
+            <Badge
+              variant="secondary"
+              className="bg-[var(--gt-navy)] text-white hover:bg-[var(--gt-navy)]/90 cursor-pointer"
+              onClick={() => setSelectedSource(null)}>
+              Source: {selectedSource}
+              <X className="h-3 w-3 ml-1" />
+            </Badge>
+          )}
           {selectedTechnologies.map((tech) => (
             <Badge
               key={tech}
@@ -218,7 +272,7 @@ export default function ProjectFilters({
           <Button
             variant="ghost"
             size="sm"
-            onClick={clearTechnologyFilters}
+            onClick={clearAllFilters}
             className="text-gray-600 hover:text-gray-800">
             Clear all
           </Button>
