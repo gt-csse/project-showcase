@@ -174,6 +174,19 @@ export function getAllCategoriesFromProjects(projects: Project[]): string[] {
   return Array.from(allCategories).sort();
 }
 
+export function getAllSourcesFromProjects(projects: Project[]): string[] {
+  const allSources = new Set<string>();
+
+  projects.forEach(project => {
+    const source = project.projectDetails?.source?.trim();
+    if (source) {
+      allSources.add(source);
+    }
+  });
+
+  return Array.from(allSources).sort();
+}
+
 export function getCategoryDisplayName(category: string): string {
   const displayNames: { [key: string]: string } = {
     'ai-ml': 'AI/ML',

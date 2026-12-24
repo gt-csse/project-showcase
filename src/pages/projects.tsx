@@ -26,6 +26,7 @@ export default function Projects() {
   const [activeFilter, setActiveFilter] = useState("all");
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedTechnologies, setSelectedTechnologies] = useState<string[]>([]);
+  const [selectedSource, setSelectedSource] = useState<string | null>(null);
   const [sortBy, setSortBy] = useState("newest");
 
   useEffect(() => {
@@ -52,6 +53,13 @@ export default function Projects() {
           )
         );
       });
+    }
+
+    // Apply source filter
+    if (selectedSource) {
+      result = result.filter(
+        (project) => project.projectDetails?.source?.trim() === selectedSource
+      );
     }
 
     // Apply search term
@@ -87,7 +95,7 @@ export default function Projects() {
     const sortedResult = sortProjects(result, sortBy);
 
     setFilteredProjects(sortedResult);
-  }, [activeFilter, searchTerm, selectedTechnologies, sortBy]);
+  }, [activeFilter, searchTerm, selectedTechnologies, selectedSource, sortBy]);
 
   return (
     <div>
@@ -106,6 +114,8 @@ export default function Projects() {
             setSearchTerm={setSearchTerm}
             selectedTechnologies={selectedTechnologies}
             setSelectedTechnologies={setSelectedTechnologies}
+            selectedSource={selectedSource}
+            setSelectedSource={setSelectedSource}
             sortBy={sortBy}
             setSortBy={setSortBy}
             allProjects={allProjects}
